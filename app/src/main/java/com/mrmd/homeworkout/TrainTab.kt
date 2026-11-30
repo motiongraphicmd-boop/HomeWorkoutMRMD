@@ -44,6 +44,16 @@ class TrainTab(private val a: MainActivity) {
         hs.addView(row)
         col.addView(hs)
 
+        // Social media challenges
+        col.addView(a.sectionTitle(tr("Viral Challenges 🔥", "تحديات السوشيال ميديا 🔥")))
+        val hs2 = HorizontalScrollView(a)
+        hs2.isHorizontalScrollBarEnabled = false
+        val row2 = a.hbox()
+        row2.setPaddingRelative(a.dp(20), 0, a.dp(8), a.dp(6))
+        for (p in Workouts.social) row2.addView(planCard(p))
+        hs2.addView(row2)
+        col.addView(hs2)
+
         // Quick workouts
         col.addView(a.sectionTitle(tr("Quick Workouts", "تمارين سريعة")))
         for (w in Workouts.quickWorkouts) {
@@ -110,7 +120,7 @@ class TrainTab(private val a: MainActivity) {
         return card
     }
 
-    private fun planCard(p: Plan): View {
+    private fun planCard(p: Program): View {
         val done = prefs.planDone(p.id)
         val c = a.vbox()
         c.background = a.run { ripple(gradient(p.color, darker(p.color, 0.75f), dp(20).toFloat()), 0x33FFFFFF) }
@@ -120,8 +130,7 @@ class TrainTab(private val a: MainActivity) {
         val fig = StickFigureView(a)
         fig.figureColor = C.WHITE
         fig.showFloor = false
-        val firstCat = p.categoryFor(1)
-        fig.setExercise(Exercises.get(firstCat.icon))
+        fig.setExercise(p.iconEx)
         c.addView(fig, lp(MATCH, a.dp(90)))
         val day = (done + 1).coerceAtMost(30)
         c.addView(a.tv(if (done >= 30) tr("Completed! 🎉", "مكتمل! 🎉") else tr("Day $day of 30", "اليوم $day من 30"), 14f, C.WHITE, true), a.run { lp().margins(this, 0, 8, 0, 6) })

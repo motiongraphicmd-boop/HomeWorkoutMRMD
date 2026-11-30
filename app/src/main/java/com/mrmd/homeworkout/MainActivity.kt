@@ -67,8 +67,9 @@ class MainActivity : BaseActivity() {
         tab = index
         content.removeAllViews()
         val v: View = when (index) {
-            1 -> ReportTab(this).build()
-            2 -> SettingsTab(this).build()
+            1 -> CalisthenicsTab(this).build()
+            2 -> ReportTab(this).build()
+            3 -> SettingsTab(this).build()
             else -> TrainTab(this).build()
         }
         content.addView(v, flp(MATCH, MATCH))
@@ -77,7 +78,7 @@ class MainActivity : BaseActivity() {
 
     private fun buildTabs() {
         tabBar.removeAllViews()
-        val names = listOf(tr("Training", "التمارين"), tr("Report", "التقرير"), tr("Settings", "الإعدادات"))
+        val names = listOf(tr("Home", "التمارين"), tr("Calisthenics", "كاليستنيكس"), tr("Report", "التقرير"), tr("Settings", "الإعدادات"))
         for (i in names.indices) {
             val selected = i == tab
             val item = vbox()
@@ -97,7 +98,7 @@ class MainActivity : BaseActivity() {
     fun restartUi() {
         val i = Intent(this, MainActivity::class.java)
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        i.putExtra("tab", 2)
+        i.putExtra("tab", 3)
         startActivity(i)
         finish()
     }
@@ -132,7 +133,16 @@ class TabIcon(context: android.content.Context, private val kind: Int) : View(co
                 canvas.drawLine(2 * s, 12 * s, 4 * s, 12 * s, p)
                 canvas.drawLine(20 * s, 12 * s, 22 * s, 12 * s, p)
             }
-            1 -> { // chart
+            1 -> { // figure on a bar
+                canvas.drawLine(3 * s, 3 * s, 21 * s, 3 * s, p)
+                canvas.drawLine(8 * s, 3 * s, 10 * s, 9 * s, p)
+                canvas.drawLine(16 * s, 3 * s, 14 * s, 9 * s, p)
+                canvas.drawCircle(12 * s, 8 * s, 2.2f * s, p)
+                canvas.drawLine(12 * s, 10.5f * s, 12 * s, 16 * s, p)
+                canvas.drawLine(12 * s, 16 * s, 9 * s, 21 * s, p)
+                canvas.drawLine(12 * s, 16 * s, 15 * s, 21 * s, p)
+            }
+            2 -> { // chart
                 canvas.drawLine(3 * s, 21 * s, 21 * s, 21 * s, p)
                 canvas.drawLine(6 * s, 17 * s, 6 * s, 12 * s, p)
                 canvas.drawLine(12 * s, 17 * s, 12 * s, 5 * s, p)

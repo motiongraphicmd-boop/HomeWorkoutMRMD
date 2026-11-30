@@ -43,7 +43,7 @@ class OnboardingActivity : BaseActivity() {
         col.pad(this, 24)
         val dots = hbox()
         dots.gravity = Gravity.CENTER
-        for (i in 0..3) {
+        for (i in 0..4) {
             val d = android.view.View(this)
             d.background = rounded(if (i <= step) C.PRIMARY else C.LINE, dp(4).toFloat())
             dots.addView(d, lp(dp(if (i == step) 28 else 10), dp(8)).margins(this, 3, 0, 3, 0))
@@ -82,6 +82,11 @@ class OnboardingActivity : BaseActivity() {
                 col.addView(option("English", "", !Lang.ar) { setLang("en") })
             }
             1 -> {
+                col = page(tr("Choose your coach voice", "اختر صوت المدرّب"), tr("You can switch anytime during a workout.", "يمكنك التبديل في أي وقت أثناء التمرين."))
+                col.addView(option(tr("🔢 Normal", "🔢 عادي"), tr("The coach counts your reps and guides you.", "المدرّب يعدّ تكراراتك ويرشدك."), prefs.voiceMode == 0) { prefs.voiceMode = 0; render() })
+                col.addView(option(tr("📿 Sport & Dhikr", "📿 رياضة وذكر"), tr("Remember Allah with every movement: SubhanAllah, Alhamdulillah...", "اذكر الله مع كل حركة: سبحان الله، الحمد لله..."), prefs.voiceMode == 1) { prefs.voiceMode = 1; render() })
+            }
+            2 -> {
                 col = page(tr("What is your goal?", "ما هو هدفك؟"), tr("We will suggest the right plan for you.", "سنقترح عليك الخطة المناسبة."))
                 val goals = listOf(
                     Triple(tr("Lose weight", "خسارة الوزن"), tr("Burn fat and get lean", "احرق الدهون واحصل على جسم رشيق"), 0),
@@ -90,7 +95,7 @@ class OnboardingActivity : BaseActivity() {
                 )
                 for (g in goals) col.addView(option(g.first, g.second, prefs.goal == g.third) { prefs.goal = g.third; render() })
             }
-            2 -> {
+            3 -> {
                 col = page(tr("Your fitness level", "مستوى لياقتك"), tr("You can change it anytime.", "يمكنك تغييره في أي وقت."))
                 val lv = listOf(
                     tr("Rarely exercise", "نادرًا ما أتمرن"),
@@ -126,7 +131,7 @@ class OnboardingActivity : BaseActivity() {
         }
         val spacer = android.view.View(this)
         col.addView(spacer, lp(MATCH, 0, 1f))
-        val next = button(if (step == 3) tr("Start training", "ابدأ التمرين") else tr("Next", "التالي")) { next() }
+        val next = button(if (step == 4) tr("Start training", "ابدأ التمرين") else tr("Next", "التالي")) { next() }
         col.addView(next, lp().margins(this, 0, 20, 0, 8))
         scroll.addView(col, FrameLayout.LayoutParams(MATCH, MATCH))
         content.addView(scroll, flp(MATCH, MATCH))
@@ -142,7 +147,7 @@ class OnboardingActivity : BaseActivity() {
     }
 
     private fun next() {
-        if (step < 3) {
+        if (step < 4) {
             step++
             render()
             return

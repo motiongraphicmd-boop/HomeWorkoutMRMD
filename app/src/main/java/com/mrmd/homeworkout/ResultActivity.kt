@@ -41,6 +41,16 @@ class ResultActivity : BaseActivity() {
         card.addView(row)
         col.addView(card, lp().margins(this, 20, 20, 20, 0))
 
+        val dhikr = intent.getIntExtra("dhikr", 0)
+        if (dhikr > 0) {
+            val dc = card()
+            dc.gravity = Gravity.CENTER_HORIZONTAL
+            dc.addView(tv("📿", 30f, C.TEXT, false, Gravity.CENTER))
+            dc.addView(tv(tr("You remembered Allah $dhikr times", "ذكرت الله $dhikr مرة"), 18f, C.GREEN, true, Gravity.CENTER))
+            dc.addView(tv(tr("during this workout", "خلال هذا التمرين"), 13f, C.SUB, false, Gravity.CENTER))
+            col.addView(dc, lp().margins(this, 20, 14, 20, 0))
+        }
+
         val wcard = card()
         wcard.addView(tv(tr("Update your weight", "حدّث وزنك"), 16f, C.TEXT, true))
         wcard.addView(tv(tr("Track your progress in the Report tab.", "تابع تقدّمك في صفحة التقرير."), 13f, C.SUB), lp().margins(this, 0, 4, 0, 10))

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Videos (ex_*.mp4) and voice clips (v_*, n_*, d_*, dm_*, name_*) go in this folder. They are loaded by name, so keep them. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/ex_*,@raw/v_*,@raw/n_*,@raw/d_*,@raw/dm_*,@raw/name_*" />

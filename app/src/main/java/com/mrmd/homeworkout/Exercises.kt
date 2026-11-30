@@ -2,6 +2,19 @@ package com.mrmd.homeworkout
 
 enum class ExType { TIME, REPS }
 
+/** Equipment needed (shown only as a small note at the start of a workout). */
+enum class Equip(val en: String, val ar: String) {
+    NONE("", ""),
+    BAR("You need a pull-up bar for this exercise.", "تحتاج عمود عقلة لهذا التمرين."),
+    LOW_BAR("You need a low bar or a sturdy table for this exercise.", "تحتاج عمودًا منخفضًا أو طاولة ثابتة لهذا التمرين."),
+    DIP("You need parallel bars or two sturdy chairs for this exercise.", "تحتاج متوازيًا أو كرسيين ثابتين لهذا التمرين."),
+    CHAIR("You need a sturdy chair or bench for this exercise.", "تحتاج كرسيًا أو مقعدًا ثابتًا لهذا التمرين."),
+    POLE("You need a vertical pole or wall bars for this exercise.", "تحتاج عمودًا عموديًا ثابتًا أو سلّم حائط لهذا التمرين."),
+    WALL("You need a free wall for this exercise.", "تحتاج حائطًا فارغًا لهذا التمرين.");
+
+    val note: String get() = tr(en, ar)
+}
+
 class Exercise(
     val id: String,
     val en: String,
@@ -16,6 +29,10 @@ class Exercise(
     /** animation cycle in milliseconds (one direction) */
     val cycleMs: Long = 700L
 ) {
+    /** A static hold (plank, stretches...): no rep counting. */
+    var hold: Boolean = false
+    var equip: Equip = Equip.NONE
+
     val name: String get() = tr(en, ar)
     val desc: String get() = tr(descEn, descAr)
 }
@@ -244,7 +261,16 @@ object Exercises {
         )
     )
 
-    private val map: Map<String, Exercise> = all.associateBy { it.id }
+    private val holdIds = setOf("plank", "wall_sit", "side_bend", "toe_touch", "quad_stretch", "cobra", "child_pose")
 
-    fun get(id: String): Exercise = map[id] ?: all[0]
+    private val map: Map<String, Exercise> by lazy { all.associateBy { it.id } }
+
+    init {
+        for (e in all) {
+            if (e.id in holdIds) e.hold = true
+            if (e.id == "wall_sit") e.equip = Equip.WALL
+        }
+    }
+
+    fun get(id: String): Exercise = map[id] ?: Skills.exercise(id) ?: all[0]
 }

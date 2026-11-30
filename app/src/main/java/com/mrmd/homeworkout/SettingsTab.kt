@@ -41,6 +41,24 @@ class SettingsTab(private val a: MainActivity) {
         val g1 = group()
         g1.addView(switchRow(tr("Voice guide", "الإرشاد الصوتي"), prefs.voice) { prefs.voice = it })
         g1.addView(a.divider())
+        g1.addView(row(tr("Voice mode", "وضع الصوت"), if (prefs.voiceMode == 1) tr("Sport & Dhikr", "رياضة وذكر") else tr("Normal", "عادي")) {
+            val names = arrayOf(tr("Normal (counting)", "عادي (العد)"), tr("Sport & Dhikr", "رياضة وذكر"))
+            a.dialog().setTitle(tr("Voice mode", "وضع الصوت"))
+                .setSingleChoiceItems(names, prefs.voiceMode) { d, which -> prefs.voiceMode = which; d.dismiss(); refresh() }
+                .show()
+        })
+        if (prefs.voiceMode == 1) {
+            g1.addView(a.divider())
+            val choice = prefs.dhikrChoice
+            val current = if (choice in Voice.DHIKR.indices) Voice.DHIKR[choice].text else tr("All, in order", "كل الأذكار بالترتيب")
+            g1.addView(row(tr("Dhikr", "الذكر"), current) {
+                val names = (listOf(tr("All, in order", "كل الأذكار بالترتيب")) + Voice.DHIKR.map { it.text }).toTypedArray()
+                a.dialog().setTitle(tr("Dhikr", "الذكر"))
+                    .setSingleChoiceItems(names, choice + 1) { d, which -> prefs.dhikrChoice = which - 1; d.dismiss(); refresh() }
+                    .show()
+            })
+        }
+        g1.addView(a.divider())
         g1.addView(switchRow(tr("Sound effects", "المؤثرات الصوتية"), prefs.sound) { prefs.sound = it })
         g1.addView(a.divider())
         g1.addView(row(tr("Rest time", "وقت الراحة"), "${prefs.restSec} " + tr("sec", "ث")) {
@@ -160,7 +178,7 @@ class SettingsTab(private val a: MainActivity) {
 
     private fun refresh() {
         restoreY = scroll.scrollY
-        a.showTab(2)
+        a.showTab(3)
     }
 
     private fun header(text: String): View {

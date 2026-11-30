@@ -43,10 +43,18 @@ class StickFigureView(context: Context) : View(context) {
     }
     private val path = Path()
 
+    private var equip: Equip = Equip.NONE
+    private val equipPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        color = 0xFF8A8F9C.toInt()
+    }
+
     fun setExercise(ex: Exercise) {
         poseA = ex.poseA
         poseB = ex.poseB
         cycleMs = ex.cycleMs
+        equip = ex.equip
         restart()
         invalidate()
     }
@@ -91,7 +99,32 @@ class StickFigureView(context: Context) : View(context) {
         fun x(i: Int) = ox + cur[i * 2] * s
         fun y(i: Int) = oy + cur[i * 2 + 1] * s
 
-        if (showFloor) {
+        // equipment (bar, parallel bars, pole) drawn behind the figure
+        equipPaint.strokeWidth = 3.2f * s
+        when (equip) {
+            Equip.BAR, Equip.DIP -> {
+                var hy = 1000f
+                var minX = 1000f
+                var maxX = -1000f
+                for (j in intArrayOf(4, 6)) {
+                    hy = min(hy, min(poseA[j * 2 + 1], poseB[j * 2 + 1]))
+                    minX = min(minX, min(poseA[j * 2], poseB[j * 2]))
+                    maxX = max(maxX, max(poseA[j * 2], poseB[j * 2]))
+                }
+                val y0 = oy + (hy + 1.5f) * s
+                if (equip == Equip.BAR) canvas.drawLine(ox + 14 * s, y0, ox + 86 * s, y0, equipPaint)
+                else canvas.drawLine(ox + (minX - 14) * s, y0, ox + (maxX + 14) * s, y0, equipPaint)
+            }
+            Equip.POLE -> {
+                var hx = 1000f
+                for (j in intArrayOf(4, 6)) hx = min(hx, min(poseA[j * 2], poseB[j * 2]))
+                val x0 = ox + (hx - 1.5f) * s
+                canvas.drawLine(x0, oy, x0, oy + 100 * s, equipPaint)
+            }
+            else -> {}
+        }
+
+        if (showFloor && equip != Equip.BAR && equip != Equip.DIP && equip != Equip.POLE) {
             var maxY = 0f
             for (i in 0 until 11) {
                 maxY = max(maxY, max(poseA[i * 2 + 1], poseB[i * 2 + 1]))

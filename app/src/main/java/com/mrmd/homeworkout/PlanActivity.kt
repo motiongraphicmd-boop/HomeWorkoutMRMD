@@ -9,12 +9,12 @@ import android.widget.ScrollView
 
 /** 30-day challenge overview: grid of days. */
 class PlanActivity : BaseActivity() {
-    private lateinit var plan: Plan
+    private lateinit var plan: Program
     private lateinit var body: FrameLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        plan = Workouts.plan(intent.getStringExtra("plan") ?: "full")
+        plan = Workouts.program(intent.getStringExtra("plan") ?: "full")
         val root = vbox()
         root.setBackgroundColor(C.BG)
         body = FrameLayout(this)
@@ -45,7 +45,11 @@ class PlanActivity : BaseActivity() {
         header.addView(back)
         header.addView(tv(plan.title, 24f, C.WHITE, true), lp().margins(this, 0, 10, 0, 4))
         header.addView(tv(plan.desc, 14f, withAlpha(C.WHITE, 230)))
-        header.addView(tv(tr("Level: ", "المستوى: ") + Levels.name(prefs.level), 14f, C.WHITE, true), lp().margins(this, 0, 8, 0, 12))
+        if (plan.usesLevel) {
+            header.addView(tv(tr("Level: ", "المستوى: ") + Levels.name(prefs.level), 14f, C.WHITE, true), lp().margins(this, 0, 8, 0, 12))
+        } else {
+            header.addView(spacer(12))
+        }
         val bar = ProgressBarView(this)
         bar.trackColor = withAlpha(C.WHITE, 70)
         bar.barColor = C.WHITE
@@ -106,9 +110,14 @@ class PlanActivity : BaseActivity() {
         val fg = if (isDone) C.WHITE else if (isNext) plan.color else C.TEXT
         c.addView(tv(tr("Day", "يوم"), 11f, if (isDone) C.WHITE else C.SUB, false, Gravity.CENTER))
         c.addView(tv(day.toString(), 20f, fg, true, Gravity.CENTER))
+        val sc = plan as? SocialChallenge
         val mark = when {
             isDone -> "✓"
             rest -> "☕"
+            sc != null -> {
+                val total = sc.total(day)
+                if (Exercises.get(sc.exerciseId).type == ExType.TIME) fmtTime(total) else "x$total"
+            }
             else -> ""
         }
         if (mark.isNotEmpty()) c.addView(tv(mark, 13f, if (isDone) C.WHITE else C.SUB, true, Gravity.CENTER))
@@ -141,7 +150,7 @@ class PlanActivity : BaseActivity() {
             }
             return
         }
-        val w = Workouts.planDayWorkout(plan, day, prefs.level)
+        val w = plan.workoutFor(day, prefs.level)
         val i = Intent(this, WorkoutDetailActivity::class.java)
         i.putExtra("id", w.id)
         i.putExtra("plan", plan.id)

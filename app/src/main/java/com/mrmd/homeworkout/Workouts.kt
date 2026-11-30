@@ -94,23 +94,76 @@ object Levels {
     }
 }
 
+/** A 30-day program shown as a day grid. */
+interface Program {
+    val id: String
+    val title: String
+    val desc: String
+    val color: Int
+    val iconEx: Exercise
+    val usesLevel: Boolean
+    fun isRestDay(day: Int): Boolean
+    fun workoutFor(day: Int, level: Int): Workout
+}
+
 class Plan(
-    val id: String,
+    override val id: String,
     val titleEn: String,
     val titleAr: String,
     val descEn: String,
     val descAr: String,
-    val color: Int,
+    override val color: Int,
     val rotation: List<Category>
-) {
-    val title: String get() = tr(titleEn, titleAr)
-    val desc: String get() = tr(descEn, descAr)
+) : Program {
+    override val title: String get() = tr(titleEn, titleAr)
+    override val desc: String get() = tr(descEn, descAr)
+    override val iconEx: Exercise get() = Exercises.get(categoryFor(1).icon)
+    override val usesLevel: Boolean get() = true
 
-    fun isRestDay(day: Int): Boolean = day % 4 == 0
+    override fun isRestDay(day: Int): Boolean = day % 4 == 0
+
+    override fun workoutFor(day: Int, level: Int): Workout = Workouts.planDayWorkout(this, day, level)
 
     fun categoryFor(day: Int): Category {
         val trainingIndex = day - day / 4 - 1
         return rotation[((trainingIndex % rotation.size) + rotation.size) % rotation.size]
+    }
+}
+
+/** Famous social-media 30-day challenges: one exercise, growing every day. */
+class SocialChallenge(
+    override val id: String,
+    val titleEn: String,
+    val titleAr: String,
+    val descEn: String,
+    val descAr: String,
+    override val color: Int,
+    val exerciseId: String,
+    /** 30 values, 0 = rest day */
+    val days: IntArray,
+    val maxPerSet: Int
+) : Program {
+    override val title: String get() = tr(titleEn, titleAr)
+    override val desc: String get() = tr(descEn, descAr)
+    override val iconEx: Exercise get() = Exercises.get(exerciseId)
+    override val usesLevel: Boolean get() = false
+
+    override fun isRestDay(day: Int): Boolean = days.getOrElse(day - 1) { 0 } == 0
+
+    fun total(day: Int): Int = days.getOrElse(day - 1) { 0 }
+
+    override fun workoutFor(day: Int, level: Int): Workout {
+        val ex = Exercises.get(exerciseId)
+        val total = total(day).coerceAtLeast(1)
+        val sets = (total + maxPerSet - 1) / maxPerSet
+        val base = total / sets
+        val extra = total % sets
+        val steps = (0 until sets).map { Step(ex, base + if (it < extra) 1 else 0) }
+        val amount = if (ex.type == ExType.TIME) fmtTime(total) else "$total"
+        return Workout(
+            "sc:$id:$day", "$titleEn - Day $day", "$titleAr - اليوم $day",
+            steps, color, "Total: $amount", "المجموع: $amount"
+        )
     }
 }
 
@@ -137,6 +190,35 @@ object Workouts {
     )
 
     fun plan(id: String): Plan = plans.firstOrNull { it.id == id } ?: plans[0]
+
+    val social: List<SocialChallenge> = listOf(
+        SocialChallenge(
+            "sc_plank", "30-Day Plank Challenge", "تحدي البلانك 30 يومًا",
+            "From 20 seconds to 4 minutes.", "من 20 ثانية إلى 4 دقائق.", 0xFF7B61FF.toInt(), "plank",
+            intArrayOf(20, 20, 30, 30, 40, 45, 0, 45, 50, 60, 60, 70, 75, 0, 80, 90, 90, 100, 110, 120, 0, 130, 140, 150, 160, 170, 180, 0, 200, 240),
+            120
+        ),
+        SocialChallenge(
+            "sc_pushup", "30-Day Push-up Challenge", "تحدي الضغط 30 يومًا",
+            "From 5 to 50 push-ups.", "من 5 إلى 50 ضغطة.", 0xFF2F80ED.toInt(), "pushups",
+            intArrayOf(5, 6, 8, 10, 12, 14, 0, 15, 16, 18, 20, 22, 24, 0, 25, 26, 28, 30, 32, 34, 0, 35, 36, 38, 40, 42, 45, 0, 48, 50),
+            15
+        ),
+        SocialChallenge(
+            "sc_squat", "30-Day Squat Challenge", "تحدي السكوات 30 يومًا",
+            "From 20 to 200 squats.", "من 20 إلى 200 قرفصاء.", 0xFF22B573.toInt(), "squats",
+            intArrayOf(20, 25, 30, 35, 40, 45, 0, 50, 55, 60, 65, 70, 75, 0, 80, 85, 90, 95, 100, 105, 0, 110, 115, 120, 130, 140, 150, 0, 170, 200),
+            30
+        ),
+        SocialChallenge(
+            "sc_abs", "30-Day Abs Challenge", "تحدي البطن 30 يومًا",
+            "From 10 to 150 crunches.", "من 10 إلى 150 كرنش.", 0xFFFF3B5C.toInt(), "crunches",
+            intArrayOf(10, 15, 20, 25, 30, 35, 0, 40, 45, 50, 55, 60, 65, 0, 70, 75, 80, 85, 90, 95, 0, 100, 105, 110, 115, 120, 125, 0, 135, 150),
+            25
+        )
+    )
+
+    fun program(id: String): Program = plans.firstOrNull { it.id == id } ?: social.firstOrNull { it.id == id } ?: plans[0]
 
     private fun scaled(ex: Exercise, factor: Double): Int {
         val raw = ex.base * factor
@@ -217,6 +299,9 @@ object Workouts {
                     return planDayWorkout(plan, day, level)
                 }
                 "quick" -> return quickWorkouts.firstOrNull { it.id == id } ?: quickWorkouts[0]
+                "sc" -> return program(parts[1]).workoutFor(parts[2].toInt(), 0)
+                "skill" -> return Skills.stageWorkout(Skills.get(parts[1]), parts[2].toInt())
+                "cali" -> return Skills.workouts.firstOrNull { it.id == id } ?: Skills.workouts[0]
             }
         } catch (e: Exception) {
             // fall through

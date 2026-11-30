@@ -34,6 +34,8 @@
         <activity android:name=".WorkoutDetailActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".PlayerActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".ResultActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".SkillActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".StageActivity" android:exported="false" android:screenOrientation="portrait" />
 
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="false">

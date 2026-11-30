@@ -147,7 +147,7 @@ class ReportTab(private val a: MainActivity) {
             .setView(np)
             .setPositiveButton(tr("Save", "حفظ")) { _, _ ->
                 prefs.addWeight(np.value.toFloat())
-                a.showTab(1)
+                a.showTab(2)
             }
             .setNegativeButton(tr("Cancel", "إلغاء"), null)
             .show()

@@ -39,6 +39,14 @@ class WorkoutDetailActivity : BaseActivity() {
         header.addView(stats)
         col.addView(header)
 
+        val notes = workout.equipmentNotes()
+        if (notes.isNotEmpty()) {
+            val n = tv("ℹ️ " + tr("Note: ", "ملاحظة: ") + notes.joinToString(" "), 13f, 0xFFB26A00.toInt())
+            n.background = rounded(0xFFFFF4E0.toInt(), dp(12).toFloat())
+            n.pad(this, 12, 10)
+            col.addView(n, lp().margins(this, 20, 14, 20, 0))
+        }
+
         col.addView(sectionTitle(tr("Exercises", "التمارين")))
         for ((index, step) in workout.steps.withIndex()) {
             col.addView(stepRow(index, step))
@@ -103,10 +111,10 @@ class WorkoutDetailActivity : BaseActivity() {
             col.pad(a, 20)
             val figBox = FrameLayout(a)
             figBox.background = rounded(withAlpha(color, 25), a.dp(18).toFloat())
-            val fig = StickFigureView(a)
-            fig.figureColor = color
+            val fig = ExerciseVisual(a)
+            fig.setColor(color)
+            fig.setFigurePadding(a.dp(10))
             fig.setExercise(ex)
-            fig.setPadding(a.dp(10), a.dp(10), a.dp(10), a.dp(10))
             figBox.addView(fig, flp(MATCH, MATCH))
             col.addView(figBox, lp(MATCH, a.dp(220)))
             col.addView(a.tv(ex.name, 20f, C.TEXT, true), lp().margins(a, 0, 16, 0, 8))
@@ -116,6 +124,7 @@ class WorkoutDetailActivity : BaseActivity() {
             a.dialog()
                 .setView(sc)
                 .setPositiveButton(tr("Got it", "فهمت"), null)
+                .setOnDismissListener { fig.release() }
                 .show()
         }
     }

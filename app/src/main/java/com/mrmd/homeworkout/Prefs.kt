@@ -60,6 +60,16 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("sound", true)
         set(v) = sp.edit().putBoolean("sound", v).apply()
 
+    /** 0 = normal (counting), 1 = "Sport & Dhikr" */
+    var voiceMode: Int
+        get() = sp.getInt("voice_mode", 0)
+        set(v) = sp.edit().putInt("voice_mode", v).apply()
+
+    /** -1 = rotate all adhkar, otherwise index in Voice.DHIKR */
+    var dhikrChoice: Int
+        get() = sp.getInt("dhikr_choice", -1)
+        set(v) = sp.edit().putInt("dhikr_choice", v).apply()
+
     var restSec: Int
         get() = sp.getInt("rest", 20)
         set(v) = sp.edit().putInt("rest", v).apply()
