@@ -89,7 +89,7 @@ class ReportTab(private val a: MainActivity) {
             val fmt = SimpleDateFormat("dd/MM/yyyy  HH:mm", Locale.US)
             for (h in history.take(20)) {
                 val r = a.hbox()
-                r.background = rounded(C.WHITE, a.dp(14).toFloat())
+                r.background = rounded(C.CARD, a.dp(14).toFloat())
                 r.pad(a, 14, 12)
                 val t = a.vbox()
                 t.addView(a.tv(h.title, 15f, C.TEXT, true))
@@ -147,7 +147,7 @@ class ReportTab(private val a: MainActivity) {
             .setView(np)
             .setPositiveButton(tr("Save", "حفظ")) { _, _ ->
                 prefs.addWeight(np.value.toFloat())
-                a.showTab(2)
+                a.showTab(3)
             }
             .setNegativeButton(tr("Cancel", "إلغاء"), null)
             .show()

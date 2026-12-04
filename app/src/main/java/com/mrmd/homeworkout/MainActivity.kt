@@ -31,12 +31,12 @@ class MainActivity : BaseActivity() {
         root.addView(content, lp(MATCH, 0, 1f))
 
         val bannerBox = FrameLayout(this)
-        bannerBox.setBackgroundColor(C.WHITE)
+        bannerBox.setBackgroundColor(C.CARD)
         root.addView(bannerBox, lp(MATCH, WRAP))
 
         root.addView(divider())
         tabBar = hbox()
-        tabBar.setBackgroundColor(C.WHITE)
+        tabBar.setBackgroundColor(C.CARD)
         root.addView(tabBar, lp(MATCH, dp(64)))
         setRoot(root)
 
@@ -68,8 +68,9 @@ class MainActivity : BaseActivity() {
         content.removeAllViews()
         val v: View = when (index) {
             1 -> CalisthenicsTab(this).build()
-            2 -> ReportTab(this).build()
-            3 -> SettingsTab(this).build()
+            2 -> NutritionTab(this).build()
+            3 -> ReportTab(this).build()
+            4 -> SettingsTab(this).build()
             else -> TrainTab(this).build()
         }
         content.addView(v, flp(MATCH, MATCH))
@@ -78,12 +79,12 @@ class MainActivity : BaseActivity() {
 
     private fun buildTabs() {
         tabBar.removeAllViews()
-        val names = listOf(tr("Home", "التمارين"), tr("Calisthenics", "كاليستنيكس"), tr("Report", "التقرير"), tr("Settings", "الإعدادات"))
+        val names = listOf(tr("Home", "التمارين"), tr("Calisthenics", "كاليستنيكس"), tr("Nutrition", "التغذية"), tr("Report", "التقرير"), tr("Settings", "الإعدادات"))
         for (i in names.indices) {
             val selected = i == tab
             val item = vbox()
             item.gravity = Gravity.CENTER
-            val icon = TabIcon(this, i)
+            val icon = TabIcon(this, when (i) { 0 -> 0; 1 -> 1; 3 -> 2; else -> 3 }).also { if (i == 2) it.nutrition = true }
             icon.color = if (selected) C.PRIMARY else C.SUB
             item.addView(icon, lp(dp(26), dp(26)))
             val label: TextView = tv(names[i], 12f, if (selected) C.PRIMARY else C.SUB, selected, Gravity.CENTER)
@@ -98,7 +99,7 @@ class MainActivity : BaseActivity() {
     fun restartUi() {
         val i = Intent(this, MainActivity::class.java)
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        i.putExtra("tab", 3)
+        i.putExtra("tab", 4)
         startActivity(i)
         finish()
     }
@@ -112,6 +113,7 @@ class MainActivity : BaseActivity() {
 /** Simple drawn icons for the bottom tabs (no image files needed). */
 class TabIcon(context: android.content.Context, private val kind: Int) : View(context) {
     var color: Int = C.SUB
+    var nutrition = false
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -123,6 +125,18 @@ class TabIcon(context: android.content.Context, private val kind: Int) : View(co
         val s = width / 24f
         p.color = color
         p.strokeWidth = 2.2f * s
+        if (nutrition) { // bowl with steam
+            path.reset()
+            path.moveTo(3 * s, 12 * s)
+            path.lineTo(21 * s, 12 * s)
+            path.quadTo(20 * s, 20 * s, 12 * s, 20.5f * s)
+            path.quadTo(4 * s, 20 * s, 3 * s, 12 * s)
+            canvas.drawPath(path, p)
+            canvas.drawLine(9 * s, 4 * s, 9 * s, 8.5f * s, p)
+            canvas.drawLine(12 * s, 3 * s, 12 * s, 8.5f * s, p)
+            canvas.drawLine(15 * s, 4 * s, 15 * s, 8.5f * s, p)
+            return
+        }
         when (kind) {
             0 -> { // dumbbell
                 canvas.drawLine(7 * s, 12 * s, 17 * s, 12 * s, p)

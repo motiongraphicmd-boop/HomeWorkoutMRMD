@@ -112,6 +112,6 @@ class ExerciseVisual(context: Context) : FrameLayout(context) {
 
     companion object {
         fun videoRes(context: Context, ex: Exercise): Int =
-            context.resources.getIdentifier("ex_" + ex.id, "raw", context.packageName)
+            Media.video(context, ex)
     }
 }

@@ -94,6 +94,72 @@ class Prefs(context: Context) {
         get() = sp.getInt("water_goal", 8)
         set(v) = sp.edit().putInt("water_goal", v).apply()
 
+    // ---------------- Nutrition profile ----------------
+    /** -1 = not set, 0 = male, 1 = female */
+    var sex: Int
+        get() = sp.getInt("sex", -1)
+        set(v) = sp.edit().putInt("sex", v).apply()
+
+    var age: Int
+        get() = sp.getInt("age", 25)
+        set(v) = sp.edit().putInt("age", v).apply()
+
+    /** 0 little, 1 light, 2 moderate, 3 very active */
+    var activity: Int
+        get() = sp.getInt("activity", 1)
+        set(v) = sp.edit().putInt("activity", v).apply()
+
+    var ramadan: Boolean
+        get() = sp.getBoolean("ramadan", false)
+        set(v) = sp.edit().putBoolean("ramadan", v).apply()
+
+    var haveSet: Set<String>
+        get() = sp.getStringSet("have", emptySet())?.toSet() ?: emptySet()
+        set(v) = sp.edit().putStringSet("have", v).apply()
+
+    var favorites: Set<String>
+        get() = sp.getStringSet("fav_meals", emptySet())?.toSet() ?: emptySet()
+        set(v) = sp.edit().putStringSet("fav_meals", v).apply()
+
+    class FoodEntry(val meal: String, val cardId: String, val kcal: Int, val protein: Int, val carbs: Int, val fat: Int)
+
+    fun foodLog(): List<FoodEntry> {
+        val raw = sp.getString("food_" + dayKey(), null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map {
+                val o = arr.getJSONObject(it)
+                FoodEntry(o.optString("m"), o.optString("c"), o.optInt("k"), o.optInt("p"), o.optInt("cb"), o.optInt("f"))
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun saveFoodLog(list: List<FoodEntry>) {
+        val arr = JSONArray()
+        for (e in list) {
+            val o = JSONObject()
+            o.put("m", e.meal); o.put("c", e.cardId); o.put("k", e.kcal); o.put("p", e.protein); o.put("cb", e.carbs); o.put("f", e.fat)
+            arr.put(o)
+        }
+        sp.edit().putString("food_" + dayKey(), arr.toString()).apply()
+    }
+
+    fun addFood(e: FoodEntry) = saveFoodLog(foodLog() + e)
+
+    fun removeFood(index: Int) {
+        val l = foodLog().toMutableList()
+        if (index in l.indices) l.removeAt(index)
+        saveFoodLog(l)
+    }
+
+    /** Calories burned today by workouts. */
+    fun burnedToday(): Int {
+        val k = dayKey()
+        return history().filter { dayKey(it.time) == k }.sumOf { it.kcal }.toInt()
+    }
+
     // ---------------- Water ----------------
     private fun dayKey(time: Long = System.currentTimeMillis()): String {
         val c = Calendar.getInstance()
@@ -190,7 +256,7 @@ class Prefs(context: Context) {
     fun resetProgress() {
         val e = sp.edit()
         for (k in sp.all.keys) {
-            if (k == "history" || k == "weights" || k.startsWith("plan_") || k.startsWith("water_")) e.remove(k)
+            if (k == "history" || k == "weights" || k.startsWith("plan_") || k.startsWith("water_") || k.startsWith("food_")) e.remove(k)
         }
         e.apply()
     }

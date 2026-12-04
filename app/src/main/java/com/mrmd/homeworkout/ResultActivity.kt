@@ -58,7 +58,7 @@ class ResultActivity : BaseActivity() {
         col.addView(wcard, lp().margins(this, 20, 14, 20, 0))
 
         val bottom = vbox()
-        bottom.setBackgroundColor(C.WHITE)
+        bottom.setBackgroundColor(C.CARD)
         bottom.addView(button(tr("Done", "تم"), color) { finish() }, lp().margins(this, 20, 12, 20, 12))
         val bannerBox = FrameLayout(this)
         bottom.addView(bannerBox, lp(MATCH, WRAP).margins(this, 0, 4, 0, 0))

@@ -39,10 +39,14 @@ class WorkoutDetailActivity : BaseActivity() {
         header.addView(stats)
         col.addView(header)
 
+        YouTube.forWorkout(workout.id)?.let { v ->
+            col.addView(YouTube.card(this, v), lp().margins(this, 20, 14, 20, 0))
+        }
+
         val notes = workout.equipmentNotes()
         if (notes.isNotEmpty()) {
-            val n = tv("ℹ️ " + tr("Note: ", "ملاحظة: ") + notes.joinToString(" "), 13f, 0xFFB26A00.toInt())
-            n.background = rounded(0xFFFFF4E0.toInt(), dp(12).toFloat())
+            val n = tv("ℹ️ " + tr("Note: ", "ملاحظة: ") + notes.joinToString(" "), 13f, C.NOTE_TEXT)
+            n.background = rounded(C.NOTE_BG, dp(12).toFloat())
             n.pad(this, 12, 10)
             col.addView(n, lp().margins(this, 20, 14, 20, 0))
         }
@@ -55,7 +59,7 @@ class WorkoutDetailActivity : BaseActivity() {
 
         // Bottom: start button + banner
         val bottom = vbox()
-        bottom.setBackgroundColor(C.WHITE)
+        bottom.setBackgroundColor(C.CARD)
         bottom.elevation = dp(6).toFloat()
         val start = button(tr("START", "ابدأ")) { startWorkout() }
         bottom.addView(start, lp().margins(this, 20, 12, 20, 12))
@@ -75,16 +79,9 @@ class WorkoutDetailActivity : BaseActivity() {
 
     private fun stepRow(index: Int, step: Step): View {
         val row = hbox()
-        row.background = ripple(rounded(C.WHITE, dp(16).toFloat()))
+        row.background = ripple(rounded(C.CARD, dp(16).toFloat()))
         row.pad(this, 10)
-        val figBox = FrameLayout(this)
-        figBox.background = rounded(withAlpha(workout.color, 25), dp(12).toFloat())
-        val fig = StickFigureView(this)
-        fig.figureColor = workout.color
-        fig.setExercise(step.ex)
-        fig.setPadding(dp(4), dp(4), dp(4), dp(4))
-        figBox.addView(fig, flp(MATCH, MATCH))
-        row.addView(figBox, lp(dp(64), dp(64)))
+        row.addView(exerciseIcon(step.ex, workout.color), lp(dp(64), dp(64)))
         val t = vbox()
         t.addView(tv(step.ex.name, 16f, C.TEXT, true))
         t.addView(tv(step.amountText, 14f, workout.color, true), lp().margins(this, 0, 4, 0, 0))

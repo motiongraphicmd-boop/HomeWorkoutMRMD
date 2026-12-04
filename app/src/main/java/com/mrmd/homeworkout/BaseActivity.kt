@@ -26,7 +26,7 @@ abstract class BaseActivity : Activity() {
         super.onCreate(savedInstanceState)
         Lang.resolve(this)
         window.statusBarColor = C.BG
-        window.navigationBarColor = C.WHITE
+        window.navigationBarColor = C.CARD
         if (Build.VERSION.SDK_INT >= 33) {
             val cb = android.window.OnBackInvokedCallback {
                 if (!handleBack()) finish()
@@ -87,7 +87,7 @@ abstract class BaseActivity : Activity() {
     }
 
     fun dialog(): AlertDialog.Builder =
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
 
     fun confirm(title: String, message: String, yes: String, onYes: () -> Unit) {
         dialog()

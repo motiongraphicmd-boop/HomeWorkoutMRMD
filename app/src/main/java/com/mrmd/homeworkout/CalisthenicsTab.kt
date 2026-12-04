@@ -19,7 +19,7 @@ class CalisthenicsTab(private val a: MainActivity) {
         header.pad(a, 20, 18)
         header.addView(a.tv(tr("Calisthenics", "كاليستنيكس"), 26f, C.TEXT, true))
         header.addView(a.tv(tr("Master your body weight", "تحكّم في وزن جسمك"), 15f, C.PRIMARY, true))
-        col.addView(header)
+        col.addView(a.withBackground("calisthenics", header, 150))
 
         col.addView(a.sectionTitle(tr("Calisthenics Workouts", "تمارين كاليستنيكس")))
         for (w in Skills.workouts) {
@@ -47,7 +47,7 @@ class CalisthenicsTab(private val a: MainActivity) {
 
     private fun card(title: String, sub: String, color: Int, ex: Exercise, progress: Float?, action: () -> Unit): View {
         val c = a.hbox()
-        c.background = a.run { ripple(rounded(C.WHITE, dp(18).toFloat())) }
+        c.background = a.run { ripple(rounded(C.CARD, dp(18).toFloat())) }
         c.elevation = a.dp(1).toFloat()
         c.pad(a, 14)
         val texts = a.vbox()
@@ -60,14 +60,7 @@ class CalisthenicsTab(private val a: MainActivity) {
             texts.addView(bar, a.run { lp(MATCH, dp(6)).margins(this, 0, 10, 16, 0) })
         }
         c.addView(texts, lp(0, WRAP, 1f))
-        val figBox = FrameLayout(a)
-        figBox.background = rounded(withAlpha(color, 30), a.dp(16).toFloat())
-        val fig = StickFigureView(a)
-        fig.figureColor = color
-        fig.setExercise(ex)
-        fig.setPadding(a.dp(6), a.dp(6), a.dp(6), a.dp(6))
-        figBox.addView(fig, flp(MATCH, MATCH))
-        c.addView(figBox, lp(a.dp(72), a.dp(72)))
+        c.addView(a.exerciseIcon(ex, color), lp(a.dp(72), a.dp(72)))
         c.onClick(action)
         c.layoutParams = a.run { lp().margins(this, 20, 0, 20, 12) }
         return c
@@ -118,6 +111,9 @@ class SkillActivity : BaseActivity() {
         header.addView(bar, lp(MATCH, dp(10)))
         header.addView(tv(tr("$done / ${skill.stages.size} stages", "$done / ${skill.stages.size} مراحل"), 13f, C.WHITE), lp().margins(this, 0, 6, 0, 0))
         col.addView(header)
+        YouTube.forSkill(skill.id)?.let { v ->
+            col.addView(YouTube.card(this, v), lp().margins(this, 20, 14, 20, 0))
+        }
         col.addView(tv(tr("Tap a stage to see how to do it.", "اضغط على مرحلة لترى طريقة أدائها."), 13f, C.SUB, false, Gravity.CENTER), lp().margins(this, 20, 14, 20, 0))
         val map = SkillMapView(this, skill, done) { n ->
             val i = Intent(this, StageActivity::class.java)
@@ -188,7 +184,7 @@ class StageActivity : BaseActivity() {
         col.addView(desc, lp().margins(this, 20, 0, 20, 16))
 
         val bottom = vbox()
-        bottom.setBackgroundColor(C.WHITE)
+        bottom.setBackgroundColor(C.CARD)
         bottom.elevation = dp(6).toFloat()
         val practice = button(tr("Start practice", "ابدأ التمرين"), skill.color) {
             val i = Intent(this, WorkoutDetailActivity::class.java)

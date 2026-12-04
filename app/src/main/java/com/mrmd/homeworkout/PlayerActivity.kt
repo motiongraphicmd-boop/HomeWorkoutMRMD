@@ -107,7 +107,7 @@ class PlayerActivity : BaseActivity() {
 
     private fun buildUi() {
         root = vbox()
-        root.setBackgroundColor(C.WHITE)
+        root.setBackgroundColor(C.CARD)
 
         val top = hbox()
         top.pad(this, 16, 10)
@@ -152,7 +152,7 @@ class PlayerActivity : BaseActivity() {
         val how = tv(tr("How to do it? ⓘ", "طريقة الأداء ⓘ"), 13f, C.BLUE, false, Gravity.CENTER)
         how.onClick { WorkoutDetailActivity.showExercise(this, currentStep().ex, C.PRIMARY) }
         root.addView(how, lp().margins(this, 16, 4, 16, 0))
-        noteText = tv("", 13f, 0xFFB26A00.toInt(), false, Gravity.CENTER)
+        noteText = tv("", 13f, C.NOTE_TEXT, false, Gravity.CENTER)
         root.addView(noteText, lp().margins(this, 24, 4, 24, 0))
 
         bigText = tv("", 54f, C.TEXT, true, Gravity.CENTER)
@@ -177,7 +177,7 @@ class PlayerActivity : BaseActivity() {
         root.addView(extraBtn, lp(WRAP, WRAP).also { it.gravity = Gravity.CENTER_HORIZONTAL }.margins(this, 0, 0, 0, 16))
 
         setRoot(root)
-        window.statusBarColor = C.WHITE
+        window.statusBarColor = C.BG
     }
 
     private fun updateModeButton() {
@@ -227,7 +227,7 @@ class PlayerActivity : BaseActivity() {
         noteText.visibility = View.GONE
         when (phase) {
             Phase.READY -> {
-                root.setBackgroundColor(C.WHITE)
+                root.setBackgroundColor(C.CARD)
                 phaseLabel.text = tr("GET READY", "استعد")
                 phaseLabel.setTextColor(C.PRIMARY)
                 setFigure(step.ex)
@@ -248,7 +248,7 @@ class PlayerActivity : BaseActivity() {
                 }
             }
             Phase.WORK -> {
-                root.setBackgroundColor(C.WHITE)
+                root.setBackgroundColor(C.CARD)
                 phaseLabel.text = if (paused) tr("PAUSED", "متوقف مؤقتًا") else tr("GO!", "انطلق!")
                 phaseLabel.setTextColor(if (paused) C.SUB else C.PRIMARY)
                 setFigure(step.ex)
@@ -318,7 +318,7 @@ class PlayerActivity : BaseActivity() {
             val target = repsTarget(step)
             if (beats >= target) return
             beats++
-            voice.beat(beats, true)
+            voice.beat(beats, true, beatIntervalMs(), false)
             if (beats == target / 2 && target >= 10) handler.postDelayed({ voice.keepGoing() }, 900)
             render()
             if (beats >= target) {
@@ -329,7 +329,7 @@ class PlayerActivity : BaseActivity() {
             // timed: no counting during the final countdown
             if (remaining <= 3) return
             beats++
-            voice.beat(beats, !step.ex.hold)
+            voice.beat(beats, !step.ex.hold, beatIntervalMs(), step.ex.hold)
         }
         handler.postDelayed(beatRunnable, beatIntervalMs())
     }
@@ -391,6 +391,7 @@ class PlayerActivity : BaseActivity() {
             Phase.REST -> {
                 remaining--
                 if (remaining in 1..3) { beep(); voice.countdown(remaining) }
+                else if (remaining > 3) voice.restFiller(remaining)
                 if (remaining <= 0) startWork() else render()
             }
         }
@@ -519,7 +520,7 @@ class PlayerActivity : BaseActivity() {
                 startActivity(i)
                 finish()
             }
-        }, 2500L)
+        }, (voice.remainingMs() + 3000L).coerceIn(2500L, 7000L))
     }
 
     override fun onPause() {

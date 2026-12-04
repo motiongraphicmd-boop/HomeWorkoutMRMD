@@ -178,7 +178,7 @@ class SettingsTab(private val a: MainActivity) {
 
     private fun refresh() {
         restoreY = scroll.scrollY
-        a.showTab(3)
+        a.showTab(4)
     }
 
     private fun header(text: String): View {
@@ -189,7 +189,7 @@ class SettingsTab(private val a: MainActivity) {
 
     private fun group(): LinearLayout {
         val g = a.vbox()
-        g.background = rounded(C.WHITE, a.dp(16).toFloat())
+        g.background = rounded(C.CARD, a.dp(16).toFloat())
         g.layoutParams = a.run { lp().margins(this, 16, 0, 16, 0) }
         return g
     }

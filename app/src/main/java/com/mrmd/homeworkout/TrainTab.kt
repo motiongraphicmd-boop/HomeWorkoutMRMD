@@ -30,7 +30,7 @@ class TrainTab(private val a: MainActivity) {
         header.pad(a, 20, 18)
         header.addView(a.tv("Home Workout", 26f, C.TEXT, true))
         header.addView(a.tv("with MR MD", 15f, C.PRIMARY, true))
-        col.addView(header)
+        col.addView(a.withBackground("home", header, 150))
 
         col.addView(weekCard())
 
@@ -111,8 +111,8 @@ class TrainTab(private val a: MainActivity) {
             c.gravity = Gravity.CENTER
             c.addView(a.tv(names[i], 12f, if (i == today) C.PRIMARY else C.SUB, i == today, Gravity.CENTER))
             val done = week[i] > 0f
-            val dot = a.tv(if (done) "✓" else "", 14f, C.WHITE, true, Gravity.CENTER)
-            dot.background = if (done) oval(C.PRIMARY) else rounded(C.WHITE, a.dp(16).toFloat(), if (i == today) C.PRIMARY else C.LINE, a.dp(2))
+            val dot = a.tv(if (done) "✓" else "", 14f, C.ON_PRIMARY, true, Gravity.CENTER)
+            dot.background = if (done) oval(C.PRIMARY) else rounded(C.CARD, a.dp(16).toFloat(), if (i == today) C.PRIMARY else C.LINE, a.dp(2))
             c.addView(dot, a.run { lp(dp(30), dp(30)).margins(this, 0, 6, 0, 0) })
             days.addView(c, lp(0, WRAP, 1f))
         }
@@ -127,11 +127,15 @@ class TrainTab(private val a: MainActivity) {
         c.pad(a, 18)
         c.addView(a.tv(p.title, 18f, C.WHITE, true))
         c.addView(a.tv(p.desc, 13f, withAlpha(C.WHITE, 220)), a.run { lp().margins(this, 0, 4, 0, 10) })
-        val fig = StickFigureView(a)
-        fig.figureColor = C.WHITE
-        fig.showFloor = false
-        fig.setExercise(p.iconEx)
-        c.addView(fig, lp(MATCH, a.dp(90)))
+        if (Media.thumb(a, p.iconEx) != 0) {
+            c.addView(a.exerciseIcon(p.iconEx, C.WHITE), lp(MATCH, a.dp(110)))
+        } else {
+            val fig = StickFigureView(a)
+            fig.figureColor = C.WHITE
+            fig.showFloor = false
+            fig.setExercise(p.iconEx)
+            c.addView(fig, lp(MATCH, a.dp(90)))
+        }
         val day = (done + 1).coerceAtMost(30)
         c.addView(a.tv(if (done >= 30) tr("Completed! 🎉", "مكتمل! 🎉") else tr("Day $day of 30", "اليوم $day من 30"), 14f, C.WHITE, true), a.run { lp().margins(this, 0, 8, 0, 6) })
         val bar = ProgressBarView(a)
@@ -150,7 +154,7 @@ class TrainTab(private val a: MainActivity) {
 
     private fun workoutCard(title: String, sub: String, color: Int, ex: Exercise, action: () -> Unit): View {
         val c = a.hbox()
-        c.background = a.run { ripple(rounded(C.WHITE, dp(18).toFloat())) }
+        c.background = a.run { ripple(rounded(C.CARD, dp(18).toFloat())) }
         c.elevation = a.dp(1).toFloat()
         c.pad(a, 14)
         val bar = View(a)
@@ -160,14 +164,7 @@ class TrainTab(private val a: MainActivity) {
         texts.addView(a.tv(title, 17f, C.TEXT, true))
         texts.addView(a.tv(sub, 13f, C.SUB), a.run { lp().margins(this, 0, 4, 0, 0) })
         c.addView(texts, lp(0, WRAP, 1f))
-        val figBox = android.widget.FrameLayout(a)
-        figBox.background = rounded(withAlpha(color, 30), a.dp(16).toFloat())
-        val fig = StickFigureView(a)
-        fig.figureColor = color
-        fig.setExercise(ex)
-        fig.setPadding(a.dp(6), a.dp(6), a.dp(6), a.dp(6))
-        figBox.addView(fig, flp(MATCH, MATCH))
-        c.addView(figBox, lp(a.dp(72), a.dp(72)))
+        c.addView(a.exerciseIcon(ex, color), lp(a.dp(72), a.dp(72)))
         c.onClick(action)
         c.layoutParams = a.run { lp().margins(this, 20, 0, 20, 12) }
         return c
@@ -176,11 +173,11 @@ class TrainTab(private val a: MainActivity) {
     private fun levelSelector(): View {
         val row = a.hbox()
         row.layoutParams = a.run { lp().margins(this, 20, 0, 20, 14) }
-        row.background = rounded(C.WHITE, a.dp(22).toFloat())
+        row.background = rounded(C.CARD, a.dp(22).toFloat())
         row.pad(a, 4)
         for (i in 0..2) {
             val sel = prefs.level == i
-            val chip = a.tv(Levels.name(i), 14f, if (sel) C.WHITE else C.SUB, sel, Gravity.CENTER)
+            val chip = a.tv(Levels.name(i), 14f, if (sel) C.ON_PRIMARY else C.SUB, sel, Gravity.CENTER)
             chip.background = if (sel) rounded(C.PRIMARY, a.dp(18).toFloat()) else null
             chip.pad(a, 6, 9)
             chip.onClick {

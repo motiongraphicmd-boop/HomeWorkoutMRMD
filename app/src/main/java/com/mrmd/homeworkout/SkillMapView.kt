@@ -81,8 +81,8 @@ class SkillMapView(
             }
             fill.color = when {
                 isDone -> skill.color
-                isNext -> C.WHITE
-                else -> 0xFFE9EBF1.toInt()
+                isNext -> C.CARD
+                else -> C.CARD2
             }
             canvas.drawCircle(cx[i], cy[i], r, fill)
             stroke.strokeWidth = (if (isNext) 4f else 2f) * d

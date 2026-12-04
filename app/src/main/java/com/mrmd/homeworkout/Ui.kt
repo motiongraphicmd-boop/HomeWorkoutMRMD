@@ -17,18 +17,25 @@ import android.widget.TextView
 import java.util.Locale
 
 /** App colors. */
+/** App colors: always-dark theme, lime green + purple. Change the brand colors here only. */
 object C {
-    val PRIMARY = 0xFFFF5A1F.toInt()
-    val PRIMARY_DARK = 0xFFD9440F.toInt()
-    val PRIMARY_LIGHT = 0xFFFFEDE5.toInt()
-    val BG = 0xFFF5F6FA.toInt()
-    val CARD = Color.WHITE
-    val TEXT = 0xFF1C1C28.toInt()
-    val SUB = 0xFF7A7F8C.toInt()
-    val LINE = 0xFFE6E8EF.toInt()
-    val GREEN = 0xFF22B573.toInt()
-    val BLUE = 0xFF2F80ED.toInt()
-    val REST_BG = 0xFFEAF4FF.toInt()
+    val PRIMARY = 0xFFC6F432.toInt()        // lime green: buttons, progress, highlights
+    val SECONDARY = 0xFFA78BFA.toInt()      // purple: rest, Sport & Dhikr, challenges
+    val ON_PRIMARY = 0xFF111214.toInt()     // text on lime
+    val PRIMARY_DARK = 0xFF9BC21F.toInt()
+    val PRIMARY_LIGHT = 0xFF26301A.toInt()  // lime tint on dark
+    val SECONDARY_LIGHT = 0xFF2A2440.toInt()
+    val BG = 0xFF0E0F12.toInt()
+    val CARD = 0xFF1A1B20.toInt()
+    val CARD2 = 0xFF24252C.toInt()
+    val TEXT = 0xFFF5F6F8.toInt()
+    val SUB = 0xFF9A9CA5.toInt()
+    val LINE = 0xFF2C2D34.toInt()
+    val GREEN = 0xFF4ADE80.toInt()
+    val BLUE = SECONDARY
+    val REST_BG = 0xFF15131F.toInt()
+    val NOTE_TEXT = 0xFFFFC56B.toInt()
+    val NOTE_BG = 0xFF2B2414.toInt()
     val WHITE = Color.WHITE
 }
 
@@ -64,7 +71,7 @@ fun oval(color: Int): GradientDrawable {
     return d
 }
 
-fun ripple(content: Drawable, rippleColor: Int = 0x33000000): Drawable =
+fun ripple(content: Drawable, rippleColor: Int = 0x33FFFFFF): Drawable =
     RippleDrawable(ColorStateList.valueOf(rippleColor), content, null)
 
 fun darker(color: Int, f: Float = 0.82f): Int {
@@ -138,12 +145,12 @@ fun View.onClick(action: () -> Unit) {
 fun Context.button(
     text: String,
     bg: Int = C.PRIMARY,
-    fg: Int = C.WHITE,
+    fg: Int = if (bg == C.PRIMARY) C.ON_PRIMARY else C.WHITE,
     sizeSp: Float = 17f,
     action: () -> Unit
 ): TextView {
     val b = tv(text, sizeSp, fg, true, Gravity.CENTER)
-    b.background = ripple(rounded(bg, dp(28).toFloat()), 0x44FFFFFF)
+    b.background = ripple(rounded(bg, dp(28).toFloat()), 0x33000000)
     b.setPadding(dp(20), dp(14), dp(20), dp(14))
     b.minHeight = dp(52)
     b.onClick(action)
@@ -152,7 +159,7 @@ fun Context.button(
 
 fun Context.outlineButton(text: String, color: Int = C.PRIMARY, action: () -> Unit): TextView {
     val b = tv(text, 15f, color, true, Gravity.CENTER)
-    b.background = ripple(rounded(C.WHITE, dp(24).toFloat(), color, dp(2)))
+    b.background = ripple(rounded(C.CARD, dp(24).toFloat(), color, dp(2)))
     b.setPadding(dp(16), dp(10), dp(16), dp(10))
     b.onClick(action)
     return b

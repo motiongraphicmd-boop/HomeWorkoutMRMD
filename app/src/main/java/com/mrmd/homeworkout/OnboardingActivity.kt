@@ -57,7 +57,7 @@ class OnboardingActivity : BaseActivity() {
     private fun option(title: String, sub: String, selected: Boolean, action: () -> Unit): LinearLayout {
         val c = vbox()
         c.background = ripple(
-            rounded(if (selected) C.PRIMARY_LIGHT else C.WHITE, dp(16).toFloat(), if (selected) C.PRIMARY else C.LINE, dp(2))
+            rounded(if (selected) C.PRIMARY_LIGHT else C.CARD, dp(16).toFloat(), if (selected) C.PRIMARY else C.LINE, dp(2))
         )
         c.pad(this, 18, 16)
         c.addView(tv(title, 17f, C.TEXT, true))
@@ -75,9 +75,10 @@ class OnboardingActivity : BaseActivity() {
         when (step) {
             0 -> {
                 col = page("Home Workout\nwith MR MD", tr("Choose your language", "اختر لغتك"))
-                val fig = StickFigureView(this)
-                fig.setExercise(Exercises.get("jumping_jacks"))
-                col.addView(fig, lp(MATCH, dp(180)).margins(this, 0, 0, 0, 20))
+                val intro = ExerciseVisual(this)
+                intro.setColor(C.PRIMARY)
+                intro.setExercise(Exercises.get("jumping_jacks"))
+                col.addView(intro, lp(MATCH, dp(200)).margins(this, 0, 0, 0, 20))
                 col.addView(option("العربية", "", Lang.ar) { setLang("ar") })
                 col.addView(option("English", "", !Lang.ar) { setLang("en") })
             }

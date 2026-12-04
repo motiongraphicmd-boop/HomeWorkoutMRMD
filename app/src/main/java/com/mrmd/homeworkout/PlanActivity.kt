@@ -103,8 +103,8 @@ class PlanActivity : BaseActivity() {
         val rest = plan.isRestDay(day)
         val bg = when {
             isDone -> plan.color
-            isNext -> C.WHITE
-            else -> C.WHITE
+            isNext -> C.CARD
+            else -> C.CARD
         }
         c.background = ripple(rounded(bg, dp(16).toFloat(), if (isNext) plan.color else C.LINE, dp(if (isNext) 3 else 1)))
         val fg = if (isDone) C.WHITE else if (isNext) plan.color else C.TEXT
